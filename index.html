@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shuffle Up And Sing</title>
-<meta name="description" content="Grant's 31st birthday: live band karaoke, Magic: The Gathering and board games, and a Dirty Diet Coke bar. Friday, January 15, 2027.">
+<meta name="description" content="Grant's 31st birthday: karaoke, Magic: The Gathering and board games, and a Dirty Diet Coke bar. Friday, January 15, 2027.">
 <meta name="theme-color" content="#26224F">
 <meta name="robots" content="noindex, nofollow">
 <meta property="og:title" content="Shuffle Up And Sing">
-<meta property="og:description" content="Grant's 31st birthday: live band karaoke, Magic: The Gathering and board games, and a Dirty Diet Coke bar. Friday, January 15, 2027.">
+<meta property="og:description" content="Grant's 31st birthday: karaoke, Magic: The Gathering and board games, and a Dirty Diet Coke bar. Friday, January 15, 2027.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://gphill1396.github.io/grant-birthday-2027/og-image.png">
+<meta property="og:image" content="https://gphill1396.github.io/grant-birthday-2027/og-image.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://gphill1396.github.io/grant-birthday-2027/">
@@ -319,7 +319,7 @@
   <div class="wrap">
     <p class="hero-kicker">Grant's 31st birthday</p>
     <h1 aria-label="Shuffle Up And Sing"><span aria-hidden="true">Shuffle Up</span><span class="indent" aria-hidden="true">And Sing</span></h1>
-    <p class="hero-lede">Live band karaoke in the basement, card and board games upstairs, and a Dirty Diet Coke bar in the kitchen.</p>
+    <p class="hero-lede">Karaoke in the basement, card and board games upstairs, and a Dirty Diet Coke bar in the kitchen.</p>
     <dl class="hero-when">
       <dt>When</dt><dd>Friday, January 15, 2027, at 6 PM</dd>
       <dt>Where</dt><dd>Our house</dd>
@@ -329,8 +329,6 @@
     <p class="countdown" id="countdown" hidden></p>
     <div class="hero-actions">
       <a class="btn" href="#desk" data-open="rsvp">RSVP</a>
-      <a class="btn ghost" href="#desk" data-open="song">Request a song</a>
-      <a class="btn ghost" href="#desk" data-open="play">Sign up to play</a>
     </div>
     <div class="cal-links">
       <a class="btn ghost" id="add-ics" href="shuffle-up-and-sing.ics">Add to calendar</a>
@@ -342,17 +340,11 @@
 <main>
   <section class="desk" id="desk">
     <div class="wrap">
-      <h2>RSVP and requests</h2>
-      <p id="desk-note">Let us know you're coming, request a song for the band, or sign up to play.</p>
-
-      <div class="tabs" role="tablist" aria-label="Sign-up forms">
-        <button class="tab" role="tab" id="tab-rsvp" aria-controls="panel-rsvp" aria-selected="true">RSVP</button>
-        <button class="tab" role="tab" id="tab-song" aria-controls="panel-song" aria-selected="false" tabindex="-1">Request a song</button>
-        <button class="tab" role="tab" id="tab-play" aria-controls="panel-play" aria-selected="false" tabindex="-1">Sign up to play</button>
-      </div>
+      <h2>RSVP</h2>
+      <p id="desk-note">Let us know you're coming, and what snack or side you're bringing.</p>
 
       <!-- RSVP -->
-      <div class="panel" role="tabpanel" id="panel-rsvp" aria-labelledby="tab-rsvp">
+      <div class="panel" id="panel-rsvp">
         <form id="form-rsvp" data-type="rsvp" novalidate>
           <p class="hint">Please RSVP by Friday, January 8.</p>
           <div class="field">
@@ -394,108 +386,18 @@
         </div>
       </div>
 
-      <!-- Song requests -->
-      <div class="panel" role="tabpanel" id="panel-song" aria-labelledby="tab-song" hidden>
-        <form id="form-song" data-type="song" novalidate>
-          <p class="hint" id="song-deadline">Requests close November 30, so the band has time to learn them.</p>
-          <div class="field">
-            <label for="s-name">Your name</label>
-            <input id="s-name" name="name" type="text" autocomplete="name" required maxlength="80">
-          </div>
-          <div class="field">
-            <label for="s-song">Song</label>
-            <input id="s-song" name="song" type="text" required maxlength="120">
-          </div>
-          <div class="field">
-            <label for="s-artist">Artist</label>
-            <input id="s-artist" name="artist" type="text" required maxlength="120">
-          </div>
-          <p class="dupe" id="song-dupe" role="status" aria-live="polite" hidden></p>
-          <fieldset>
-            <legend>Will you sing it?</legend>
-            <div class="choices">
-              <label class="choice"><input type="radio" name="singing" value="Yes" required><span>Yes, I'll sing</span></label>
-              <label class="choice"><input type="radio" name="singing" value="Maybe"><span>Maybe</span></label>
-              <label class="choice"><input type="radio" name="singing" value="No"><span>No, I just want to hear it</span></label>
-            </div>
-          </fieldset>
-          <div class="field">
-            <label for="s-notes">Notes for the band</label>
-            <textarea id="s-notes" name="notes" maxlength="500" placeholder="A key change, a duet partner, a part you want to play"></textarea>
-          </div>
-          <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <button class="btn" type="submit">Request song</button>
-          <p class="status" role="status" aria-live="polite"></p>
-        </form>
-        <div class="board">
-          <h3 id="song-progress">Requested so far</h3>
-          <p class="hint">Check here first. Doubling up on a song is fine, it just tells the band it's popular.</p>
-          <ul class="setlist" id="songs"><li class="empty">Loading requests…</li></ul>
-          <div class="playlist" id="playlist" hidden>
-            <h3>Listen to the requests</h3>
-            <p class="hint">Every requested song in one playlist, so you can learn the words.</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Musicians -->
-      <div class="panel" role="tabpanel" id="panel-play" aria-labelledby="tab-play" hidden>
-        <form id="form-play" data-type="musician" novalidate>
-          <p class="hint">Play something? Tell Grant what, and he'll find you a song to sit in on.</p>
-          <div class="field">
-            <label for="p-name">Your name</label>
-            <input id="p-name" name="name" type="text" autocomplete="name" required maxlength="80">
-          </div>
-          <fieldset>
-            <legend>What do you play?</legend>
-            <div class="choices">
-              <label class="choice"><input type="checkbox" name="instruments" value="Drums"><span>Drums</span></label>
-              <label class="choice"><input type="checkbox" name="instruments" value="Guitar"><span>Guitar</span></label>
-              <label class="choice"><input type="checkbox" name="instruments" value="Bass"><span>Bass</span></label>
-              <label class="choice"><input type="checkbox" name="instruments" value="Keys"><span>Keys</span></label>
-              <label class="choice"><input type="checkbox" name="instruments" value="Vocals"><span>Vocals</span></label>
-              <label class="choice"><input type="checkbox" name="instruments" value="Horns"><span>Horns</span></label>
-              <label class="choice"><input type="checkbox" name="instruments" value="Percussion"><span>Percussion</span></label>
-            </div>
-          </fieldset>
-          <div class="field">
-            <label for="p-other">Anything else you play</label>
-            <input id="p-other" name="other" type="text" maxlength="120" placeholder="Mandolin, banjo, kazoo">
-          </div>
-          <fieldset>
-            <legend>How comfortable are you?</legend>
-            <div class="choices">
-              <label class="choice"><input type="radio" name="level" value="Just starting"><span>Just starting</span></label>
-              <label class="choice"><input type="radio" name="level" value="Comfortable"><span>Comfortable</span></label>
-              <label class="choice"><input type="radio" name="level" value="Play out regularly"><span>Play out regularly</span></label>
-            </div>
-          </fieldset>
-          <div class="field">
-            <label for="p-songs">Songs you'd want to play</label>
-            <textarea id="p-songs" name="songs" maxlength="500" placeholder="From the requests, or any song you know"></textarea>
-          </div>
-          <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <button class="btn" type="submit">Sign up to play</button>
-          <p class="status" role="status" aria-live="polite"></p>
-        </form>
-        <div class="board">
-          <h3>Signed up so far</h3>
-          <ul class="players" id="players"><li class="empty">Loading musicians…</li></ul>
-        </div>
-      </div>
     </div>
   </section>
 
   <section id="night">
     <div class="wrap">
       <h2>The night</h2>
-      <p>Times after 6:30 are rough. The band plays two hour-long halves, with a short break in between.</p>
+      <p>Times after 6:30 are rough.</p>
       <ol class="timeline">
         <li><time>6:00</time><div><strong>Doors open</strong><span class="where">Food, drinks, and games start</span></div></li>
-        <li><time>6:30</time><div><strong>Live band karaoke, first half</strong><span class="where">Basement</span></div></li>
-        <li><time>~7:40</time><div><strong>Live band karaoke, second half</strong><span class="where">Basement</span></div></li>
-        <li><time>~8:40</time><div><strong>Grant flips a cake, then birthday cake</strong><span class="where">Outside, then kitchen</span></div></li>
-        <li><time>~9:00</time><div><strong>Regular karaoke</strong><span class="where">Basement</span></div></li>
+        <li><time>6:30</time><div><strong>Karaoke starts</strong><span class="where">Basement</span></div></li>
+        <li><time>~8:30</time><div><strong>Grant flips a cake, then birthday cake</strong><span class="where">Outside, then kitchen</span></div></li>
+        <li><time>~8:45</time><div><strong>Back to karaoke</strong><span class="where">Basement</span></div></li>
         <li><time>11:00</time><div><strong>Music wraps up</strong><span class="where">Basement</span></div></li>
         <li><time>All night</time><div><strong>Magic: The Gathering and board games</strong><span class="where">Living room and dining room</span></div></li>
       </ol>
@@ -507,8 +409,8 @@
       <h2>What's happening</h2>
       <div class="guide">
         <div>
-          <h3>Live band karaoke</h3>
-          <p id="guide-karaoke">Pick a song before November 30 and sing it with a live band.</p>
+          <h3>Karaoke</h3>
+          <p>In the basement all night. No sign-up, just grab a mic.</p>
         </div>
         <div>
           <h3>Games</h3>
@@ -634,8 +536,8 @@
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxXlxYI6kmhPudDFAut7Gh9heO_LOEPmdk69x3DxhxTuf9lOecwIjYpDxL8RVft-EVT0Q/exec";
 
 // Spotify playlist of the requested songs. Leave blank to hide it.
-const SPOTIFY_PLAYLIST = "5ohGV0Dhw0a54BMVwZeaBB";
-if (SPOTIFY_PLAYLIST) {
+const SPOTIFY_PLAYLIST = "";
+if (SPOTIFY_PLAYLIST && document.getElementById("playlist")) {
   const box = document.getElementById("playlist");
   box.insertAdjacentHTML("beforeend", `<iframe title="Song requests playlist on Spotify" src="https://open.spotify.com/embed/playlist/${SPOTIFY_PLAYLIST}?utm_source=generator" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`);
   box.hidden = false;
@@ -917,10 +819,13 @@ function checkDupe() {
 function renderData(data) {
   latestSongs = data.songs || [];
   const n = latestSongs.length;
-  document.getElementById("song-progress").textContent = n ? `${n} song${n === 1 ? "" : "s"} requested so far` : "Requested so far";
+  const progress = document.getElementById("song-progress");
+  if (progress) progress.textContent = n ? `${n} song${n === 1 ? "" : "s"} requested so far` : "Requested so far";
   checkDupe();
   const songs = document.getElementById("songs");
-  if (!data.songs || !data.songs.length) {
+  if (!songs) {
+    // Song requests are off: the party is regular karaoke now.
+  } else if (!data.songs || !data.songs.length) {
     songs.innerHTML = '<li class="empty">No requests yet. Yours could be the first.</li>';
   } else {
     songs.innerHTML = data.songs.map(s => `
@@ -928,7 +833,9 @@ function renderData(data) {
       <span class="count">${s.count > 1 ? s.count + " requests" : "1 request"}</span></li>`).join("");
   }
   const players = document.getElementById("players");
-  if (!data.musicians || !data.musicians.length) {
+  if (!players) {
+    // Musician sign-ups are off.
+  } else if (!data.musicians || !data.musicians.length) {
     players.innerHTML = '<li class="empty">Nobody has signed up yet. Grab a spot.</li>';
   } else {
     // No names: just how many people play each instrument.
@@ -948,8 +855,7 @@ function renderData(data) {
 }
 
 function showOffline(msg) {
-  document.getElementById("songs").innerHTML = `<li class="empty">${msg}</li>`;
-  document.getElementById("players").innerHTML = `<li class="empty">${msg}</li>`;
+  ["songs", "players"].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = `<li class="empty">${msg}</li>`; });
   document.getElementById("rsvp-total").textContent = msg;
   document.getElementById("guest-cards").innerHTML = `<p class="empty">${msg}</p>`;
 }
@@ -1037,13 +943,6 @@ function closeForm(id, text) {
 }
 function applyDeadline() {
   const now = new Date();
-  if (now >= SONG_DEADLINE) {
-    closeForm("form-song", "Song requests closed November 30. The band is learning the list now.");
-    document.getElementById("tab-song").textContent = "Song list";
-    document.querySelector('.hero-actions [data-open="song"]').textContent = "See the song list";
-    document.getElementById("guide-karaoke").textContent = "Sing with a live band. Requests closed November 30, and the song list is up top.";
-    document.getElementById("desk-note").textContent = "Let us know you're coming, see the song list, or sign up to play.";
-  }
   if (now >= RSVP_DEADLINE) {
     closeForm("form-rsvp", "RSVPs closed January 8. If your plans change, text Grant or Cass.");
     document.querySelectorAll('.hero-actions [data-open="rsvp"], #sticky-rsvp').forEach(el => el.remove());
@@ -1223,7 +1122,7 @@ const EVENT = {
   title: "Shuffle Up And Sing (Grant's birthday)",
   start: "20270115T230000Z", // 6 PM Eastern
   end: "20270116T040000Z",   // 11 PM Eastern
-  details: "Live band karaoke, Magic: The Gathering and board games, and a Dirty Diet Coke bar. Bring a snack or side, and BYOB.",
+  details: "Karaoke, Magic: The Gathering and board games, and a Dirty Diet Coke bar. Bring a snack or side, and BYOB.",
   location: "Grant and Cass's house"
 };
 document.getElementById("add-google").href =
