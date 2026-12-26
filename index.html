@@ -319,10 +319,10 @@
   <div class="wrap">
     <p class="hero-kicker">Grant's 31st birthday</p>
     <h1 aria-label="Shuffle Up And Sing"><span aria-hidden="true">Shuffle Up</span><span class="indent" aria-hidden="true">And Sing</span></h1>
-    <p class="hero-lede">Karaoke in the basement, card and board games upstairs, and a Dirty Diet Coke bar in the kitchen.</p>
+    <p class="hero-lede">Karaoke in the basement, card and board games in the living and dining rooms, and a Dirty Diet Coke bar in the kitchen.</p>
     <dl class="hero-when">
       <dt>When</dt><dd>Friday, January 15, 2027, at 6 PM</dd>
-      <dt>Where</dt><dd>Our house</dd>
+      <dt>Where</dt><dd>Our house. Text us if you need the address.</dd>
       <dt>Bring</dt><dd>A snack or side to share, and BYOB</dd>
       <dt>RSVP</dt><dd>By Friday, January 8</dd>
     </dl>
@@ -505,7 +505,7 @@
         </details>
         <details>
           <summary>Will Foster be around?</summary>
-          <p>Foster will be up in his room playing Fortnite, so you won't run into him.</p>
+          <p>Foster will be up in his room playing Fortnite, so you won't run into him. Frankie, our puppy, will be upstairs too. Please leave the upstairs doors shut.</p>
         </details>
         <details>
           <summary>Where do I park?</summary>
@@ -883,6 +883,8 @@ function collect(form) {
 function validate(form, data) {
   if (!data.name || !data.name.trim()) return "Add your name.";
   if (data.type === "rsvp" && !data.attending) return "Choose whether you're coming.";
+  // The backend caps a count at 6 without saying so, so check it here first.
+  if (data.type === "rsvp" && data.attending !== "No" && !/^[1-6]$/.test((data.count || "").trim())) return "Put a number of people from 1 to 6. Bringing more? Text Grant or Cass.";
   if (data.type === "song") {
     if (!data.song || !data.artist) return "Add the song and the artist.";
     if (!data.singing) return "Choose whether you'll sing it.";
@@ -947,6 +949,7 @@ function applyDeadline() {
     closeForm("form-rsvp", "RSVPs closed January 8. If your plans change, text Grant or Cass.");
     document.querySelectorAll('.hero-actions [data-open="rsvp"], #sticky-rsvp').forEach(el => el.remove());
     document.getElementById("rsvp-change").remove();
+    document.getElementById("desk-note").hidden = true;
   }
 }
 
@@ -978,7 +981,8 @@ function eggMessage(d) {
   }
   if (name.includes("daytoncore")) return "Got it. Your secret is safe here.";
   if (d.type === "musician" && (d.instruments || "").split(", ").length >= 7) return "Signed up. A one-person band. Respect.";
-  if (d.type === "rsvp" && d.attending === "No") return "RSVP sent. We'll play one for you anyway.";
+  if (d.type === "rsvp" && d.attending === "No") return "RSVP sent. We'll sing one for you anyway.";
+  if (d.type === "rsvp" && d.attending === "Maybe") return "Got you down as a maybe. Send it again when you know.";
   return "";
 }
 
@@ -1129,7 +1133,7 @@ document.getElementById("add-google").href =
   "https://calendar.google.com/calendar/render?action=TEMPLATE" +
   "&text=" + encodeURIComponent(EVENT.title) +
   "&dates=" + EVENT.start + "/" + EVENT.end +
-  "&details=" + encodeURIComponent(EVENT.details + " " + location.href) +
+  "&details=" + encodeURIComponent(EVENT.details + " " + location.origin + location.pathname) +
   "&location=" + encodeURIComponent(EVENT.location);
 // Show the guest names box when more than one person is coming.
 const countInput = document.getElementById("r-count");
@@ -1199,7 +1203,7 @@ if (new Date() >= PARTY_OVER) {
   document.querySelectorAll("#desk .panel, #desk .tabs, #form-drink").forEach(el => el.hidden = true);
   const note = document.createElement("p");
   note.className = "closed-note";
-  note.textContent = "The party's over, so RSVPs, requests, and sign-ups are closed. Thanks for coming.";
+  note.textContent = "The party's over, so RSVPs and drink cards are closed. Thanks for coming.";
   document.getElementById("desk-note").replaceWith(note);
   document.querySelectorAll(".hero-actions, #sticky-rsvp").forEach(el => el.remove());
 }
