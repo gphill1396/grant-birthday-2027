@@ -232,9 +232,9 @@
   #drink-menu { margin-top: 8px; }
   .sticky-rsvp {
     position: fixed; right: 16px; bottom: 16px; z-index: 40; display: none;
-    box-shadow: 3px 3px 0 var(--ink); transition: opacity .2s, transform .2s;
+    box-shadow: 3px 3px 0 var(--ink); transition: opacity .2s, transform .2s, visibility .2s;
   }
-  .sticky-rsvp.hide { opacity: 0; transform: translateY(12px); pointer-events: none; }
+  .sticky-rsvp.hide { visibility: hidden; opacity: 0; transform: translateY(12px); pointer-events: none; }
   @media (max-width: 760px) { .sticky-rsvp { display: inline-block; } }
 
 
@@ -252,6 +252,7 @@
   .card-inner { grid-template-rows: auto 1fr auto auto auto; }
   #drink-menu h3 { margin-top: 36px; }
   #guest-cards .empty { grid-column: 1 / -1; }
+  .builder[hidden] { display: none !important; }
   .builder { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; margin-top: 12px; max-width: 760px; }
   @media (max-width: 760px) { .builder { grid-template-columns: 1fr; } .builder-side { order: -1; } }
   .preview-wrap { max-width: 250px; }
@@ -324,7 +325,7 @@
       <dt>When</dt><dd>Friday, January 15, 2027, at 6 PM</dd>
       <dt>Where</dt><dd>Our house. Text us if you need the address.</dd>
       <dt>Bring</dt><dd>A snack or side to share, and BYOB</dd>
-      <dt>RSVP</dt><dd>By Friday, January 8</dd>
+      <dt>RSVP</dt><dd id="hero-rsvp">By Friday, January 8</dd>
     </dl>
     <p class="countdown" id="countdown" hidden></p>
     <div class="hero-actions">
@@ -361,6 +362,7 @@
           </fieldset>
           <div class="field">
             <label for="r-count">How many people, including you?</label>
+            <p class="hint">Count each person on one RSVP only.</p>
             <input id="r-count" name="count" type="number" min="1" max="6" value="1" inputmode="numeric">
           </div>
           <div class="field" id="guests-field" hidden>
@@ -375,14 +377,14 @@
             <label for="r-notes">Anything else?</label>
             <textarea id="r-notes" name="notes" maxlength="500"></textarea>
           </div>
-          <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" readonly aria-hidden="true">
           <button class="btn" type="submit">Send RSVP</button>
           <p class="status" role="status" aria-live="polite"></p>
         </form>
         <div class="board">
           <h3>Who's coming</h3>
           <p class="muted" id="rsvp-total">Loading RSVPs…</p>
-          <p class="muted" id="rsvp-change">Plans changed? Send it again with the same name and the newest answer counts.</p>
+          <p class="muted" id="rsvp-change">Plans changed? Send it again with the same name, including how many people. The newest answer counts.</p>
         </div>
       </div>
 
@@ -440,7 +442,7 @@
         <h3>Guest cards</h3>
         <div class="cards" id="guest-cards"><p class="empty">Loading guest cards…</p></div>
 
-        <h3>Make your own card</h3>
+        <h3 id="builder-title">Make your own card</h3>
         <div class="builder">
           <form id="form-drink" data-type="drink" novalidate>
             <div class="field">
@@ -471,7 +473,7 @@
               <label for="d-note">Flavor text <span class="hint">(optional)</span></label>
               <input id="d-note" name="note" type="text" maxlength="60" placeholder="One short line, up to 60 characters">
             </div>
-            <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" readonly aria-hidden="true">
             <button class="btn" type="submit">Add my card</button>
             <p class="status" role="status" aria-live="polite"></p>
           </form>
@@ -505,7 +507,7 @@
         </details>
         <details>
           <summary>Will Foster be around?</summary>
-          <p>Foster will be up in his room playing Fortnite, so you won't run into him. Frankie, our puppy, will be upstairs too. Please leave the upstairs doors shut.</p>
+          <p>Foster will be up in his room playing Fortnite, so you won't run into him. Frankie, our puppy, will mostly be upstairs too. Please leave the upstairs doors shut.</p>
         </details>
         <details>
           <summary>Where do I park?</summary>
@@ -877,6 +879,13 @@ function collect(form) {
   for (const [k, v] of fd.entries()) {
     out[k] = out[k] ? out[k] + ", " + v : v;
   }
+  // Same person, same spelling: a curly apostrophe or a double space would count someone twice.
+  if (out.name) out.name = out.name.normalize("NFC").replace(/[\u2018\u2019\u02BC]/g, "'").replace(/\s+/g, " ").trim();
+  // Google Sheets turns text like 10/10 into a date. A leading ' keeps it as typed, and the backend strips it again.
+  if (out.type === "drink") ["drinkName", "note"].forEach(k => {
+    const v = (out[k] || "").trim().replace(/^'/, "\u2019");
+    out[k] = v.length < 24 && /\d|^(true|false)$/i.test(v) ? "'" + v : v;
+  });
   return out;
 }
 
@@ -906,11 +915,14 @@ document.querySelectorAll("form").forEach(form => {
   form.addEventListener("submit", async e => {
     e.preventDefault();
     const status = form.querySelector(".status");
+    // On a phone the answer can land behind the keyboard or below the screen.
+    const show = () => status.scrollIntoView && status.scrollIntoView({ block: "center" });
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     const btn = form.querySelector("button[type=submit]");
     const data = collect(form);
     const problem = validate(form, data);
     status.className = "status";
-    if (problem) { status.textContent = problem; status.classList.add("err"); return; }
+    if (problem) { status.textContent = problem; status.classList.add("err"); show(); return; }
     if (!SCRIPT_URL) { status.textContent = "Sign-ups aren't open yet. Check back soon."; status.classList.add("err"); return; }
     btn.disabled = true; status.textContent = "Sending…";
     try {
@@ -931,6 +943,7 @@ document.querySelectorAll("form").forEach(form => {
       status.textContent = err.message; status.classList.add("err");
     } finally {
       btn.disabled = false;
+      show();
     }
   });
 });
@@ -950,6 +963,7 @@ function applyDeadline() {
     document.querySelectorAll('.hero-actions [data-open="rsvp"], #sticky-rsvp').forEach(el => el.remove());
     document.getElementById("rsvp-change").remove();
     document.getElementById("desk-note").hidden = true;
+    document.getElementById("hero-rsvp").textContent = "Closed January 8";
   }
 }
 
@@ -973,7 +987,6 @@ function eggMessage(d) {
   const song = (d.song || "").toLowerCase();
   const name = (d.name || "").toLowerCase();
   if (d.type === "song") {
-    if (song.includes("war pigs")) return "Requested. Steven has been notified.";
     if (song.includes("free bird")) return "Requested. Bold.";
     if (song.includes("wonderwall")) return "Requested. Every party needs one.";
     if (song.includes("bohemian rhapsody")) return "Requested. Of course.";
@@ -1140,6 +1153,8 @@ const countInput = document.getElementById("r-count");
 const guestsField = document.getElementById("guests-field");
 function syncGuests() { if (countInput) guestsField.hidden = !(parseInt(countInput.value, 10) > 1); }
 if (countInput) countInput.addEventListener("input", syncGuests);
+// The box starts at 1, so select it on tap. Otherwise typing 2 makes 12.
+if (countInput) countInput.addEventListener("focus", () => countInput.select());
 const rsvpForm = document.getElementById("form-rsvp");
 if (rsvpForm) rsvpForm.addEventListener("reset", () => setTimeout(syncGuests));
 
@@ -1200,7 +1215,7 @@ if (document.getElementById("s-song")) document.getElementById("s-song").addEven
 // After the party, the forms close.
 const PARTY_OVER = new Date("2027-01-16T05:00:00Z");
 if (new Date() >= PARTY_OVER) {
-  document.querySelectorAll("#desk .panel, #desk .tabs, #form-drink").forEach(el => el.hidden = true);
+  document.querySelectorAll("#desk .panel, #desk .tabs, #builder-title, .builder").forEach(el => el.hidden = true);
   const note = document.createElement("p");
   note.className = "closed-note";
   note.textContent = "The party's over, so RSVPs and drink cards are closed. Thanks for coming.";
